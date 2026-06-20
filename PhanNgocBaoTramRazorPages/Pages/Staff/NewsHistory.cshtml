@@ -1,0 +1,80 @@
+@page
+@model PhanNgocBaoTramRazorPages.Pages.Staff.NewsHistoryModel
+@{
+    ViewData["Title"] = "My News History";
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-history me-3"></i>My News History</h1>
+        <p>Articles created by you</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <i class="fas fa-list me-2"></i>My Articles (@Model.Articles.Count total)
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Tags</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Modified</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Articles.Any())
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center py-5">
+                                    <i class="fas fa-newspaper fa-3x text-muted mb-2"></i>
+                                    <div class="text-muted">You haven't created any articles yet.</div>
+                                </td>
+                            </tr>
+                        }
+                        @{int idx = 1;}
+                        @foreach (var a in Model.Articles)
+                        {
+                            <tr>
+                                <td class="text-muted">@(idx++)</td>
+                                <td><span class="badge bg-secondary" style="font-size:0.7rem;">@a.NewsArticleID</span></td>
+                                <td style="max-width:220px;">
+                                    <div class="fw-semibold text-truncate" title="@a.NewsTitle">@a.NewsTitle</div>
+                                    <small class="text-muted text-truncate d-block">@a.Headline</small>
+                                </td>
+                                <td>@(a.Category?.CategoryName ?? "-")</td>
+                                <td>
+                                    @foreach (var nt in a.NewsTags.Take(2))
+                                    {
+                                        <span class="badge bg-secondary me-1" style="font-size:0.7rem;">@nt.Tag?.TagName</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (a.NewsStatus == true)
+                                    {
+                                        <span class="badge bg-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    }
+                                </td>
+                                <td>@a.CreatedDate?.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@(a.ModifiedDate?.ToString("dd/MM/yyyy HH:mm") ?? "-")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

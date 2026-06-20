@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - FUNews Management System</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @{
+        var accountName = Context.Session.GetString("AccountName");
+        var accountRole = Context.Session.GetString("AccountRole");
+        var isLoggedIn = !string.IsNullOrEmpty(accountName);
+    }
+
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold" asp-page="/Index">
+                <i class="fas fa-newspaper me-2"></i>FUNews
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-page="/Index"><i class="fas fa-home me-1"></i>Home</a>
+                    </li>
+
+                    @if (accountRole == "Admin")
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-shield me-1"></i>Admin
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" asp-page="/Admin/Accounts"><i class="fas fa-users me-2"></i>Manage Accounts</a></li>
+                                <li><a class="dropdown-item" asp-page="/Admin/Statistics"><i class="fas fa-chart-bar me-2"></i>Statistics Report</a></li>
+                            </ul>
+                        </li>
+                    }
+
+                    @if (accountRole == "Staff")
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                <i class="fas fa-tools me-1"></i>Manage
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" asp-page="/Staff/Categories"><i class="fas fa-folder me-2"></i>Categories</a></li>
+                                <li><a class="dropdown-item" asp-page="/Staff/NewsArticles"><i class="fas fa-newspaper me-2"></i>News Articles</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" asp-page="/Staff/NewsHistory"><i class="fas fa-history me-2"></i>My News History</a></li>
+                                <li><a class="dropdown-item" asp-page="/Staff/Profile"><i class="fas fa-user me-2"></i>My Profile</a></li>
+                            </ul>
+                        </li>
+                    }
+
+                    @if (accountRole == "Lecturer")
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-page="/Lecturer/News"><i class="fas fa-book me-1"></i>News</a>
+                        </li>
+                    }
+                </ul>
+
+                <ul class="navbar-nav">
+                    @if (isLoggedIn)
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle me-1"></i>@accountName
+                                <span class="badge bg-warning text-dark ms-1">@accountRole</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                @if (accountRole == "Staff")
+                                {
+                                    <li><a class="dropdown-item" asp-page="/Staff/Profile"><i class="fas fa-user-edit me-2"></i>Profile</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                }
+                                <li>
+                                    <form method="post" asp-page="/Logout">
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link btn btn-outline-light px-3" asp-page="/Login">
+                                <i class="fas fa-sign-in-alt me-1"></i>Login
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="content-wrapper">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="container mt-3">
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="container mt-3">
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            </div>
+        }
+
+        <main role="main" class="pb-4">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="footer mt-auto">
+        <div class="container text-center">
+            <span><i class="fas fa-newspaper me-2"></i>FUNewsManagementSystem &copy; @DateTime.Now.Year – Phan Ngoc Bao Tram</span>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

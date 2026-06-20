@@ -1,0 +1,235 @@
+@page
+@model PhanNgocBaoTramRazorPages.Pages.Staff.CategoriesModel
+@{
+    ViewData["Title"] = "Category Management";
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-folder me-3"></i>Category Management</h1>
+        <p>Manage news categories</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-list me-2"></i>Category List</span>
+            <button class="btn btn-warning btn-sm fw-semibold" onclick="openCreateModal()">
+                <i class="fas fa-plus me-1"></i>New Category
+            </button>
+        </div>
+        <div class="card-body">
+            <form method="get" class="d-flex gap-2 mb-4 flex-wrap">
+                <div class="input-group search-bar" style="max-width:400px;">
+                    <input type="text" class="form-control" name="keyword"
+                           placeholder="Search categories..." value="@Model.Keyword" />
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i></button>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.Keyword))
+                {
+                    <a asp-page="/Staff/Categories" class="btn btn-outline-secondary">
+                        <i class="fas fa-times me-1"></i>Clear
+                    </a>
+                }
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>ID</th>
+                            <th>Category Name</th>
+                            <th>Description</th>
+                            <th>Parent</th>
+                            <th>Status</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Categories.Any())
+                        {
+                            <tr><td colspan="7" class="text-center text-muted py-4">No categories found.</td></tr>
+                        }
+                        @{int idx = 1;}
+                        @foreach (var cat in Model.Categories)
+                        {
+                            <tr>
+                                <td class="text-muted">@(idx++)</td>
+                                <td><span class="badge bg-secondary">@cat.CategoryID</span></td>
+                                <td class="fw-semibold">@cat.CategoryName</td>
+                                <td class="text-muted" style="max-width:200px;">
+                                    <span class="d-inline-block text-truncate" style="max-width:190px;">
+                                        @cat.CategoryDescription
+                                    </span>
+                                </td>
+                                <td>@(cat.ParentCategory?.CategoryName ?? "-")</td>
+                                <td>
+                                    @if (cat.IsActive == true)
+                                    {
+                                        <span class="badge bg-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <button class="btn btn-primary btn-sm me-1"
+                                            onclick="openEditModal(@cat.CategoryID,'@Html.Raw(cat.CategoryName?.Replace("'","\\'")??"")','@Html.Raw(cat.CategoryDescription?.Replace("'","\\'")??"")','@(cat.ParentCategoryID?.ToString() ?? "")','@(cat.IsActive == true ? "true" : "false")')">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-danger btn-sm"
+                                            onclick="confirmDelete(@cat.CategoryID,'@Html.Raw(cat.CategoryName?.Replace("'","\\'")??"")') ">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Modal -->
+<div class="modal fade" id="createModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-folder-plus me-2"></i>New Category</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" asp-page-handler="Create">
+                <div class="modal-body">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Category Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="CategoryName" required maxlength="200" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Description</label>
+                        <textarea class="form-control" name="CategoryDescription" rows="2" maxlength="500"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Parent Category</label>
+                        <select class="form-select" name="ParentCategoryID">
+                            <option value="">-- None --</option>
+                            @foreach (var cat in Model.AllCategories)
+                            {
+                                <option value="@cat.CategoryID">@cat.CategoryName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Status</label>
+                        <select class="form-select" name="IsActive">
+                            <option value="true">Active</option>
+                            <option value="false">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-folder-open me-2"></i>Edit Category</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" asp-page-handler="Update">
+                <div class="modal-body">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="CategoryID" id="editCategoryID" />
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Category Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="CategoryName" id="editCategoryName" required maxlength="200" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Description</label>
+                        <textarea class="form-control" name="CategoryDescription" id="editCategoryDesc" rows="2" maxlength="500"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Parent Category</label>
+                        <select class="form-select" name="ParentCategoryID" id="editParentID">
+                            <option value="">-- None --</option>
+                            @foreach (var cat in Model.AllCategories)
+                            {
+                                <option value="@cat.CategoryID">@cat.CategoryName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Status</label>
+                        <select class="form-select" name="IsActive" id="editIsActive">
+                            <option value="true">Active</option>
+                            <option value="false">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white" style="border-radius:16px 16px 0 0; border:none;">
+                <h5 class="modal-title"><i class="fas fa-trash me-2"></i>Confirm Delete</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <p>Delete category <strong id="deleteCategoryName"></strong>?</p>
+                <p class="text-danger small">Cannot delete if category is in use by news articles.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" asp-page-handler="Delete">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="CategoryID" id="deleteCategoryID" />
+                    <button type="submit" class="btn btn-danger"><i class="fas fa-trash me-1"></i>Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function openCreateModal() {
+    new bootstrap.Modal(document.getElementById('createModal')).show();
+}
+
+function openEditModal(id, name, desc, parentId, isActive) {
+    document.getElementById('editCategoryID').value = id;
+    document.getElementById('editCategoryName').value = name;
+    document.getElementById('editCategoryDesc').value = desc;
+    document.getElementById('editParentID').value = parentId;
+    document.getElementById('editIsActive').value = isActive;
+    new bootstrap.Modal(document.getElementById('editModal')).show();
+}
+
+function confirmDelete(id, name) {
+    document.getElementById('deleteCategoryID').value = id;
+    document.getElementById('deleteCategoryName').textContent = name;
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+</script>
+}

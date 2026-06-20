@@ -1,0 +1,72 @@
+@page
+@model PhanNgocBaoTramRazorPages.Pages.Staff.ProfileModel
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-user me-3"></i>My Profile</h1>
+        <p>Update your account information</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-user-edit me-2"></i>Edit Profile
+                </div>
+                <div class="card-body">
+                    @if (Model.Account == null)
+                    {
+                        <div class="alert alert-warning">Could not load profile.</div>
+                    }
+                    else
+                    {
+                        <form method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="AccountID" value="@Model.Account.AccountID" />
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Account ID</label>
+                                <input type="text" class="form-control bg-light" value="@Model.Account.AccountID" readonly />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="AccountName"
+                                       value="@Model.Account.AccountName" required maxlength="100" />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" name="AccountEmail"
+                                       value="@Model.Account.AccountEmail" required maxlength="100" />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Role</label>
+                                <input type="text" class="form-control bg-light"
+                                       value="@(Model.Account.AccountRole == 1 ? "Staff" : "Lecturer")" readonly />
+                            </div>
+                            <hr />
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">New Password</label>
+                                <input type="password" class="form-control" name="NewPassword"
+                                       placeholder="Leave blank to keep current" maxlength="100" />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Confirm Password</label>
+                                <input type="password" class="form-control" name="ConfirmPassword"
+                                       placeholder="Re-enter new password" maxlength="100" />
+                            </div>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>Save Profile
+                                </button>
+                            </div>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

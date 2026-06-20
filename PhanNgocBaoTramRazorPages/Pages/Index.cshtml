@@ -1,0 +1,137 @@
+@page
+@model PhanNgocBaoTramRazorPages.Pages.IndexModel
+@{
+    ViewData["Title"] = "Home - Latest News";
+}
+
+<div class="page-header">
+    <div class="container">
+        <div class="d-flex align-items-center justify-content-between">
+            <div>
+                <h1><i class="fas fa-newspaper me-3"></i>Latest News</h1>
+                <p>Stay updated with FPT University's latest news and announcements</p>
+            </div>
+            <div class="d-none d-md-block text-end opacity-75">
+                <div style="font-size:2.5rem;"><i class="fas fa-globe"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Search -->
+    <div class="card mb-4">
+        <div class="card-body py-3">
+            <form method="get" class="d-flex gap-2 flex-wrap align-items-center">
+                <div class="input-group search-bar flex-grow-1" style="max-width:450px;">
+                    <input type="text" class="form-control" name="keyword"
+                           placeholder="Search news..." value="@Model.Keyword" />
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.Keyword))
+                {
+                    <a href="/Index" class="btn btn-outline-secondary">
+                        <i class="fas fa-times me-1"></i>Clear
+                    </a>
+                }
+                <span class="text-muted ms-2">@Model.Articles.Count article(s) found</span>
+            </form>
+        </div>
+    </div>
+
+    @if (!Model.Articles.Any())
+    {
+        <div class="text-center py-5">
+            <i class="fas fa-newspaper fa-4x text-muted mb-3"></i>
+            <h4 class="text-muted">No news articles found</h4>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var article in Model.Articles)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card news-card h-100">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex align-items-center mb-2 gap-2">
+                                <span class="badge" style="background:var(--accent);">
+                                    @(article.Category?.CategoryName ?? "General")
+                                </span>
+                                @foreach (var tag in article.NewsTags.Take(2))
+                                {
+                                    <span class="badge bg-secondary">@tag.Tag?.TagName</span>
+                                }
+                            </div>
+                            <h5 class="fw-bold mb-2" style="font-size:1rem; line-height:1.4;">
+                                @article.NewsTitle
+                            </h5>
+                            <p class="text-muted small mb-3 flex-grow-1">
+                                @(article.Headline?.Length > 100 ? article.Headline.Substring(0, 100) + "..." : article.Headline)
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center text-muted" style="font-size:0.8rem;">
+                                <span><i class="fas fa-user me-1"></i>@(article.CreatedBy?.AccountName ?? "Staff")</span>
+                                <span><i class="fas fa-calendar me-1"></i>@article.CreatedDate?.ToString("dd/MM/yyyy")</span>
+                            </div>
+                            @if (!string.IsNullOrEmpty(article.NewsSource))
+                            {
+                                <div class="mt-1 text-muted" style="font-size:0.78rem;">
+                                    <i class="fas fa-link me-1"></i>@article.NewsSource
+                                </div>
+                            }
+                        </div>
+                        <div class="card-footer bg-transparent border-0 pt-0 pb-3 px-3">
+                            <button class="btn btn-outline-primary btn-sm w-100"
+                                    onclick="showDetail('@article.NewsArticleID', '@Html.Raw(article.NewsTitle?.Replace("'","\\'")??"")','@Html.Raw(article.Headline?.Replace("'","\\'")??"")','@Html.Raw(article.NewsContent?.Replace("'","\\'")?.Replace("\n","\\n")??"")','@(article.Category?.CategoryName ?? "General")','@article.CreatedDate?.ToString("dd/MM/yyyy")','@(article.CreatedBy?.AccountName ?? "")','@(article.NewsSource ?? "")')">
+                                <i class="fas fa-eye me-1"></i>Read More
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<!-- Article Detail Modal -->
+<div class="modal fade" id="detailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="detailTitle">Article</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2">
+                    <span id="detailCategory" class="badge me-1" style="background:var(--accent);"></span>
+                    <span id="detailDate" class="text-muted small"></span>
+                    <span class="text-muted small ms-2" id="detailAuthor"></span>
+                </div>
+                <p class="fw-semibold text-secondary" id="detailHeadline"></p>
+                <hr />
+                <div id="detailContent" style="line-height:1.8; white-space:pre-wrap;"></div>
+                <div id="detailSource" class="mt-3 text-muted small"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function showDetail(id, title, headline, content, category, date, author, source) {
+    document.getElementById('detailTitle').textContent = title;
+    document.getElementById('detailHeadline').textContent = headline;
+    document.getElementById('detailContent').textContent = content;
+    document.getElementById('detailCategory').textContent = category;
+    document.getElementById('detailDate').textContent = '📅 ' + date;
+    document.getElementById('detailAuthor').textContent = author ? '✍️ ' + author : '';
+    document.getElementById('detailSource').textContent = source ? '🔗 Source: ' + source : '';
+    new bootstrap.Modal(document.getElementById('detailModal')).show();
+}
+</script>
+}

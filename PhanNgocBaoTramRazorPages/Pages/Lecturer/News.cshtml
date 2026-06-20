@@ -1,0 +1,139 @@
+@page
+@model PhanNgocBaoTramRazorPages.Pages.Lecturer.NewsModel
+@{
+    ViewData["Title"] = "News Articles";
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-book-open me-3"></i>News Articles</h1>
+        <p>Browse all active news articles</p>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Search -->
+    <div class="card mb-4">
+        <div class="card-body py-3">
+            <form method="get" class="d-flex gap-2 flex-wrap align-items-center">
+                <div class="input-group search-bar flex-grow-1" style="max-width:450px;">
+                    <input type="text" class="form-control" name="keyword"
+                           placeholder="Search news..." value="@Model.Keyword" />
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.Keyword))
+                {
+                    <a asp-page="/Lecturer/News" class="btn btn-outline-secondary">
+                        <i class="fas fa-times me-1"></i>Clear
+                    </a>
+                }
+                <span class="text-muted">@Model.Articles.Count article(s)</span>
+            </form>
+        </div>
+    </div>
+
+    @if (!Model.Articles.Any())
+    {
+        <div class="text-center py-5">
+            <i class="fas fa-newspaper fa-4x text-muted mb-3"></i>
+            <h4 class="text-muted">No news articles available</h4>
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Tags</th>
+                                <th>Author</th>
+                                <th>Date</th>
+                                <th class="text-center">View</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{int idx = 1;}
+                            @foreach (var a in Model.Articles)
+                            {
+                                <tr>
+                                    <td class="text-muted">@(idx++)</td>
+                                    <td style="max-width:260px;">
+                                        <div class="fw-semibold text-truncate">@a.NewsTitle</div>
+                                        <small class="text-muted text-truncate d-block">@a.Headline</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge" style="background:var(--accent);">
+                                            @(a.Category?.CategoryName ?? "-")
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @foreach (var nt in a.NewsTags.Take(3))
+                                        {
+                                            <span class="badge bg-secondary me-1" style="font-size:0.7rem;">@nt.Tag?.TagName</span>
+                                        }
+                                    </td>
+                                    <td>@(a.CreatedBy?.AccountName ?? "-")</td>
+                                    <td>@a.CreatedDate?.ToString("dd/MM/yyyy")</td>
+                                    <td class="text-center">
+                                        <button class="btn btn-outline-primary btn-sm"
+                                                onclick="showDetail('@Html.Raw(a.NewsTitle?.Replace("'","\\'")??"")','@Html.Raw(a.Headline?.Replace("'","\\'")??"")','@Html.Raw(a.NewsContent?.Replace("'","\\'")?.Replace("\n","\\n")??"")','@(a.Category?.CategoryName ?? "")','@a.CreatedDate?.ToString("dd/MM/yyyy")','@(a.CreatedBy?.AccountName ?? "")','@(a.NewsSource ?? "")')">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Detail Modal -->
+<div class="modal fade" id="detailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="detailTitle">Article</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2">
+                    <span id="detailCategory" class="badge me-1" style="background:var(--accent);"></span>
+                    <span id="detailDate" class="text-muted small"></span>
+                    <span id="detailAuthor" class="text-muted small ms-2"></span>
+                </div>
+                <p class="fw-semibold text-secondary" id="detailHeadline"></p>
+                <hr />
+                <div id="detailContent" style="line-height:1.8; white-space:pre-wrap;"></div>
+                <div id="detailSource" class="mt-3 text-muted small"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function showDetail(title, headline, content, category, date, author, source) {
+    document.getElementById('detailTitle').textContent = title;
+    document.getElementById('detailHeadline').textContent = headline;
+    document.getElementById('detailContent').textContent = content.replace(/\\n/g, '\n');
+    document.getElementById('detailCategory').textContent = category;
+    document.getElementById('detailDate').textContent = '📅 ' + date;
+    document.getElementById('detailAuthor').textContent = author ? '✍️ ' + author : '';
+    document.getElementById('detailSource').textContent = source ? '🔗 Source: ' + source : '';
+    new bootstrap.Modal(document.getElementById('detailModal')).show();
+}
+</script>
+}

@@ -13,6 +13,7 @@ namespace FUNewsManagement.DAL.Models
         [Display(Name = "Category Name")]
         public string? CategoryName { get; set; }
 
+        [Column("CategoryDesciption")]
         [StringLength(500)]
         [Display(Name = "Description")]
         public string? CategoryDescription { get; set; }
